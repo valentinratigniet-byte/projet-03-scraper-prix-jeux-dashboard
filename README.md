@@ -39,6 +39,32 @@ flowchart LR
 
 Identité visuelle « Petrol & Ambre », cohérente avec le portfolio.
 
+## 🧭 Méthodologie : la démarche, étape par étape
+
+**1. Chercher une API avant de scraper.** La donnée (des prix dans plusieurs boutiques) n'existe pas en jeu de
+données. Avant d'écrire un scraper, j'ai cherché une source prévue pour ça : l'API publique CheapShark, sans clé.
+C'est légal, stable (pas de casse au moindre changement de HTML) et sans charge inutile sur un site marchand. Les
+règles à suivre s'il fallait scraper sont dans [docs/ethique-scraping.md](docs/ethique-scraping.md).
+
+**2. Collecter peu, poliment.** 3 pages de 60 offres triées par réduction, avec un User-Agent identifiable, une
+fois par jour. Les noms de boutiques sont lus dans l'API plutôt que codés en dur.
+
+**3. Nettoyer à la collecte.** Un même jeu apparaît dans plusieurs boutiques : on garde une ligne par titre, celle
+qui a la meilleure réduction. Les notes absentes (Metacritic, Steam) deviennent 0 au lieu de faire planter la page.
+
+**4. Stocker simplement.** Une table SQLite remplacée à chaque collecte : l'app montre l'état du jour. Pour
+180 lignes, un serveur de base de données n'apporterait rien.
+
+**5. Montrer ce qui aide à décider.** Les filtres (prix max, réduction min, boutique, recherche) répondent à la
+seule question de l'utilisateur : « est-ce le bon moment pour acheter, et où ? ». Les jeux gratuits sont mis en avant.
+
+**6. Vérifier à chaque push, sur la vraie API.** La CI lance une vraie collecte puis vérifie que la base n'est pas
+vide, que les champs attendus sont là, que le tri est bon et que les pages répondent.
+
+**Ce que j'ai écarté et pourquoi :** le scraping d'un site marchand (fragile et souvent contraire à ses
+conditions), un historique des prix (hors du besoin de départ, c'est la limite principale : on voit le prix du
+jour, pas sa courbe).
+
 ## 🚀 Lancer en local
 
 ```bash
